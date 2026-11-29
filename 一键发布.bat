@@ -28,8 +28,7 @@ if errorlevel 1 (
 
 echo.
 echo [3/4] build album pages ...
-for /f "tokens=1" %%m in ('powershell -NoProfile -Command "(Get-Date).ToString(\u0027yyyy-MM\u0027)"') do set THISMONTH=%%m
-"%PY%" gallery.py --make-index !THISMONTH!
+"%PY%" gallery.py --make-index
 if errorlevel 1 goto fail
 
 echo.

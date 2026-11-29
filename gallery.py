@@ -186,13 +186,17 @@ def main():
     ap.add_argument("--max-width", type=int, default=1600, help="最大宽度，默认 1600")
     ap.add_argument("--keep", action="store_true", help="保留原图（默认转换成功后删除）")
     ap.add_argument("--dry", action="store_true", help="只打印，不落盘也不删")
-    ap.add_argument("--make-index", metavar="YYYY-MM", help="生成该月三个板块的博客相册页，不处理图片")
+    ap.add_argument("--make-index", nargs="?", const="THIS_MONTH", metavar="YYYY-MM",
+                    help="生成该月三个板块的博客相册页，不处理图片；不写参数就是当月")
     ap.add_argument("--site", default=r"E:\blog\source", help="博客 source 目录")
     ap.add_argument("--base-url", default="https://nyacchan.github.io/pics_for_blog", help="图片仓库 Pages 地址")
     args = ap.parse_args()
 
     if args.make_index:
-        make_index(args.make_index, args.site, args.base_url.rstrip('/'))
+        month = args.make_index
+        if month == "THIS_MONTH":
+            month = time.strftime("%Y-%m", time.localtime())
+        make_index(month, args.site, args.base_url.rstrip('/'))
         return
 
     src = args.src
