@@ -159,7 +159,8 @@ def main():
 
     done, failed, total_before, total_after = 0, 0, 0, 0
     for p, board in items:
-        mtime = os.path.getmtime(p)
+        # 归档月份按「处理当天」算：陈年老图也归到这次处理所在的月份
+        mtime = time.time()
         month = time.strftime("%Y-%m", time.localtime(mtime))
         folder = os.path.join(args.out, month, board)
         name = make_name(p, mtime)
