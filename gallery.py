@@ -168,6 +168,7 @@ def make_index(month, site_root, base_url):
         with open(os.path.join(outdir, "index.md"), "w", encoding="utf-8") as fh:
             fh.write("\n".join(lines))
         made.append(f"/box/gallery/{month}/{board}/  ({len(files)} 张)")
+        made.append(f"    COVER {board} {base_url}/{month}/{board}/{files[-1]}")
 
     if made:
         print(f"{month} 生成 {len(made)} 页：")
