@@ -213,6 +213,7 @@ def main():
         return
 
     done, failed, total_before, total_after = 0, 0, 0, 0
+    undeleted = []
     for p, board in items:
         # 归档月份按「处理当天」算：陈年老图也归到这次处理所在的月份
         mtime = time.time()
@@ -236,15 +237,19 @@ def main():
             if not args.keep:
                 try:
                     os.remove(p)
-                except OSError as e:
-                    print(f"  原图没删掉：{e}")
+                except OSError:
+                    undeleted.append(os.path.basename(p))
 
     if not args.dry:
         saved = (1 - total_after / total_before) * 100 if total_before else 0
         print(f"\n完成 {done} 张，失败 {failed} 张。"
               f"总体积 {human_size(total_before)} → {human_size(total_after)}（省 {saved:.0f}%）")
         if not args.keep:
-            print("原图已删（想留着就加 --keep）。")
+            if undeleted:
+                print(f"\n{len(undeleted)} 张原图没删掉（多半是被别的程序占着，比如看图软件或资源管理器预览）。"
+                      f"关掉那些窗口再跑一次，或者手动清 待处理/。")
+            else:
+                print("原图已删（想留着就加 --keep）。")
 
 
 if __name__ == "__main__":
