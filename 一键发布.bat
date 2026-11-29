@@ -1,63 +1,62 @@
 @echo off
-chcp 65001 >nul
-setlocal
+setlocal enabledelayedexpansion
 set PY=C:\Python315\python.exe
-set GAL=E:\blogç´ æ\ç”»å»Š
+set GAL=E:\blogËØ²Ä\»­ÀÈ
 set BLOG=E:\blog
 cd /d "%GAL%"
 
 echo ==========================================
-echo   ç”»å»Šä¸€é”®å‘å¸ƒ
+echo    »­ÀÈÒ»¼ü·¢²¼
 echo ==========================================
 echo.
 
-echo [1/4] è½¬å›¾...
+echo [1/4] ×ªÍ¼...
 "%PY%" gallery.py
 if errorlevel 1 goto fail
 
 echo.
-echo [2/4] æ¨å›¾ç‰‡ä»“åº“...
+echo [2/4] ÍÆÍ¼Æ¬²Ö¿â...
 git add -A
 git diff --cached --quiet
-if %errorlevel%==0 (
-    echo   æ²¡æœ‰æ–°å›¾ï¼Œè·³è¿‡ã€‚
-) else (
-    git commit -m "gallery: %date% %time%"
+if errorlevel 1 (
+    git commit -m "gallery update"
     git push
     if errorlevel 1 goto fail
+) else (
+    echo    Ã»ÓĞĞÂÍ¼£¬Ìø¹ı¡£
 )
 
 echo.
-echo [3/4] ç”Ÿæˆç›¸å†Œé¡µ...
-for /f "tokens=1" %%m in ('powershell -NoProfile -Command "(Get-Date).ToString('yyyy-MM')"') do set THISMONTH=%%m
-"%PY%" gallery.py --make-index %THISMONTH%
+echo [3/4] Éú³ÉÏà²áÒ³...
+for /f "tokens=1" %%m in ('powershell -NoProfile -Command "(Get-Date).ToString(\u0027yyyy-MM\u0027)"') do set THISMONTH=%%m
+"%PY%" gallery.py --make-index !THISMONTH!
 if errorlevel 1 goto fail
 
 echo.
-echo [4/4] æ„å»ºå¹¶æ¨åšå®¢...
+echo [4/4] ¹¹½¨²¢ÍÆ²©¿Í...
 cd /d "%BLOG%"
 call npm run build
 if errorlevel 1 goto fail
 git add -A
 git diff --cached --quiet
-if %errorlevel%==0 (
-    echo   åšå®¢æ²¡æœ‰å˜åŒ–ï¼Œè·³è¿‡ã€‚
-) else (
-    git commit -m "gallery: æ›´æ–°ç›¸å†Œ %date%"
+if errorlevel 1 (
+    git commit -m "gallery update"
     git push
     if errorlevel 1 goto fail
+) else (
+    echo    ²©¿ÍÃ»ÓĞ±ä»¯£¬Ìø¹ı¡£
 )
 
 echo.
-echo å…¨éƒ¨å®Œæˆã€‚ç­‰ä¸€åˆ†é’Ÿå·¦å³ï¼Œçº¿ä¸Šå°±æ˜¯æ–°çš„äº†ã€‚
-echo   ç”»å»Šå¤§å… https://nyacchan.qzz.io/box/gallery/
+echo È«²¿Íê³É£¬µÈÒ»·ÖÖÓ×óÓÒÏßÉÏ¾ÍÊÇĞÂµÄ¡£
+echo   »­ÀÈ´óÌü https://nyacchan.qzz.io/box/gallery/
 echo.
 pause
 exit /b 0
 
 :fail
 echo.
-echo å‡ºé”™äº†ï¼Œå¾€ä¸Šç¿»çœ‹æ˜¯å“ªä¸€æ­¥ã€‚
+echo ³ö´íÁË£¬ÍùÉÏ·­¿´ÊÇÄÄÒ»²½¡£
 echo.
 pause
 exit /b 1

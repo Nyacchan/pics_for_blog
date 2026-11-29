@@ -130,6 +130,54 @@ def collect(src):
     return items, stray
 
 
+def make_index(month, site_root, base_url):
+    """扫描某个月的板块目录，生成博客站内的三个相册页 markdown。"""
+    src = os.path.join(ROOT, month)
+    if not os.path.isdir(src):
+        sys.exit(f"没有这个月：{src}")
+
+    made = []
+    for board in BOARD_TITLES:
+        d = os.path.join(src, board)
+        if not os.path.isdir(d):
+            continue
+        files = sorted(f for f in os.listdir(d) if f.lower().endswith(".webp"))
+        if not files:
+            continue
+        title = BOARD_TITLES.get(board, board)
+        lines = [
+            "---",
+            f"title: {title} · {month}",
+            f"date: {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())}",
+            "comments: false",
+            "---",
+            "",
+            '<a class="gallery_link" href="/box/gallery/">{% label 🚙返回画廊大厅 green %}</a>',
+            "",
+            f"{{% tip info %}}{month} · {title}，共 {len(files)} 张。图存在独立仓库，点开可看大图。{{% endtip %}}",
+            "",
+            "{% gallery %}",
+        ]
+        for f in files:
+            alt = os.path.splitext(f)[0]
+            lines.append(f"![{alt}]({base_url}/{month}/{board}/{f})")
+        lines += ["{% endgallery %}", ""]
+
+        outdir = os.path.join(site_root, "box", "gallery", month, board)
+        os.makedirs(outdir, exist_ok=True)
+        with open(os.path.join(outdir, "index.md"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join(lines))
+        made.append(f"/box/gallery/{month}/{board}/  ({len(files)} 张)")
+
+    if made:
+        print(f"{month} 生成 {len(made)} 页：")
+        for m in made:
+            print("  " + m)
+    else:
+        print(f"{month} 下还没有任何图。")
+    return made
+
+
 def main():
     ap = argparse.ArgumentParser(description="画廊批量转 WebP")
     ap.add_argument("--src", default=os.path.join(ROOT, "待处理"), help="源目录，默认 待处理")
@@ -138,7 +186,14 @@ def main():
     ap.add_argument("--max-width", type=int, default=1600, help="最大宽度，默认 1600")
     ap.add_argument("--keep", action="store_true", help="保留原图（默认转换成功后删除）")
     ap.add_argument("--dry", action="store_true", help="只打印，不落盘也不删")
+    ap.add_argument("--make-index", metavar="YYYY-MM", help="生成该月三个板块的博客相册页，不处理图片")
+    ap.add_argument("--site", default=r"E:\blog\source", help="博客 source 目录")
+    ap.add_argument("--base-url", default="https://nyacchan.github.io/pics_for_blog", help="图片仓库 Pages 地址")
     args = ap.parse_args()
+
+    if args.make_index:
+        make_index(args.make_index, args.site, args.base_url.rstrip('/'))
+        return
 
     src = args.src
     if not os.path.isdir(src):
