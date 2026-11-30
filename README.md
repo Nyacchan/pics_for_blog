@@ -2,6 +2,10 @@
 
 博客画廊用的图床仓库。按「年-月/板块」归档，图都是 WebP。
 
+> 转图与生成相册页的工具拆出来放到了 [webpify](https://github.com/Nyacchan/webpify)，本仓库只存图。
+>
+> Co-authored-by: 雫酱 <shizuku@nyacchan.qzz.io>
+
 ## 结构
 
 ```
