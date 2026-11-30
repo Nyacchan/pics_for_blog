@@ -1,0 +1,9 @@
+# 待处理是本地中转区，不进仓库
+待处理/
+# 系统垃圾
+Thumbs.db
+desktop.ini
+.DS_Store
+# Python 缓存
+__pycache__/
+*.pyc
